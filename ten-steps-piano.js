@@ -2,9 +2,6 @@ setCps(125/60/4)
 await import('https://glossing.dev/scripts.js')
 
 // 10 even steps per bar, grouped 1 + 2 + 3 + 4 = 10, in both sections.
-// Each section is 8 bars; the song plays A then B and loops.
-
-// ---------- Melody ----------
 
 const melodyA = n(`<
     [4@1 2@2 1@3 -1@4]
@@ -18,7 +15,6 @@ const melodyA = n(`<
   >`)
   .velocity(".6@1 .45@2 .5@3 .4@4")
 
-// B: the melody arches up instead of falling, and moves towards D minor
 const melodyB = n(`<
     [2@1 4@2 5@3  4@4]
     [3@1 5@2 7@3  6@4]
@@ -41,8 +37,6 @@ $: arrange([8, melodyA], [8, melodyB])
   .room(.7).roomsize(4)
   .gain(.8)
 
-// ---------- Bass ----------
-
 const bassA = n(`<
     [ 0@4  2@3  4@2  5@1]
     [ 2@4  4@3  6@2  5@1]
@@ -55,7 +49,6 @@ const bassA = n(`<
   >`)
   .velocity(".42@4 .35@3 .38@2 .3@1".add(rand.range(-.05, .05)))
 
-// B: starts each bar on the chord's root
 const bassB = n(`<
     [-2@4  2@3  0@2 -1@1]
     [-4@4  0@3 -2@2 -3@1]
@@ -73,19 +66,13 @@ $: arrange([8, bassA], [8, bassB])
   .s("gm_acoustic_bass")
   .transpose(-12)
   .nudge(rand.range(0, .012))
-  // .pan(sine.range(.35, .6).slow(8).early(4))
-  // .room(.75).roomsize(4)
-  // .delay(.3).delaytime(.4).delayfeedback(.2)
   .gain(1)
-
-// ---------- Strings pad ----------
-// One chord per bar, kept under the melody and above the bass
 
 $: chord(`<
     Fmaj7 Am7 Bbmaj7 C Dm7 Bbmaj7 Gm7 C7
     Dm7 Bbmaj7 Gm7 A7 Dm7 Gm7 Bbmaj7 C7
   >`)
-  .anchor("e4") // must come before voicing() to take effect
+  .anchor("e4")
   .voicing()
   .orbit(2)
   .layer(
@@ -97,10 +84,6 @@ $: chord(`<
   .lpf(sine.range(1200, 2800).slow(16))
   .room(.8).roomsize(5)
   .gain(.35)
-
-// ---------- iwrzwr visualizer bridge ----------
-// Sends what's playing, plus the next two cycles, to the visualizer's Piano Roll and
-// Bar Clock. Needs the visualizer running (npm start in iwrzwr-visualizer).
 
 let __iwrzwr = { t: 0, at: 0 }
 all(x => x.onPaint((_, time, haps) => {
