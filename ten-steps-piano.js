@@ -97,3 +97,20 @@ $: chord(`<
   .lpf(sine.range(1200, 2800).slow(16))
   .room(.8).roomsize(5)
   .gain(.35)
+
+// ---------- iwrzwr visualizer bridge ----------
+// Sends what's playing, plus the next two cycles, to the visualizer's Piano Roll and
+// Bar Clock. Needs the visualizer running (npm start in iwrzwr-visualizer).
+
+let __iwrzwr = { t: 0, at: 0 }
+all(x => x.onPaint((_, time, haps) => {
+  const now = performance.now()
+  if (now - __iwrzwr.at < 100) return
+  const cps = __iwrzwr.at ? (time - __iwrzwr.t) / ((now - __iwrzwr.at) / 1000) : 0
+  __iwrzwr = { t: time, at: now }
+  const keep = ({ note, n, s, freq, gain, velocity, bank }) => ({ note, n, s, freq, gain, velocity, bank })
+  fetch('http://127.0.0.1:5174/strudel', {
+    method: 'POST', mode: 'no-cors',
+    body: JSON.stringify({ time, cps, haps: haps.filter(h => h.whole).map(h => [+h.whole.begin, +h.whole.end, keep(h.value || {})]) }),
+  }).catch(() => {})
+}))
